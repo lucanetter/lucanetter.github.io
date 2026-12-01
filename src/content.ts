@@ -15,12 +15,12 @@ export const person = {
   interests: ['Aerospace', 'MEP and building systems', 'Software for physical systems'],
 };
 
-export type ProjectId = 'cad-grader' | 'weightless' | 'hdr' | 'baja-sae' | 'swvcs' | 'cad-archive';
-export type ProjectIcon = 'cube' | 'chip' | 'building' | 'wrench' | 'layers' | 'archive';
+export type ProjectId = 'cad-grader' | 'weightless' | 'hdr' | 'limerock' | 'swvcs' | 'vehicle-data-analyzer' | 'space-simulations';
+export type ProjectIcon = 'cube' | 'building' | 'chart' | 'layers' | 'archive';
 type ProjectLink = { label: string; href: string; download?: boolean };
 type ProjectImage = { src: string; alt: string; caption: string };
-type Publication = { title: string; authors: string; venue: string; pdf: string };
-type CaseStudy = { problem: string; constraints: string; contribution: string; evidence: string; next: string };
+export type Publication = { title: string; authors: string; venue: string; pdf: string; pages: readonly string[] };
+type CaseStudy = { problem: string; constraints: string; contribution: string; evidence: string; next?: string };
 
 export interface Project {
   id: ProjectId;
@@ -35,6 +35,7 @@ export interface Project {
   objective: string;
   study: CaseStudy;
   image?: ProjectImage;
+  workflow?: { label: string; detail: string }[];
   publication?: Publication;
   links?: ProjectLink[];
 }
@@ -43,26 +44,44 @@ const hdr = {
   employer: 'HDR',
   role: 'Mechanical Engineering Intern',
   dates: 'May–Aug 2026',
-  summary: 'Supported HVAC design for 12+ commercial and industrial projects, from load modeling to equipment selection and drawing production.',
+  summary: 'Supported HVAC design for 12+ commercial and industrial projects at HDR’s Charleston, South Carolina, office, from load modeling to equipment selection and drawing production.',
   project: 'hdr',
 } as const;
 
 const weightless = {
-  employer: 'WeightLess',
-  role: 'Co-Founder, Mechanical & Embedded Systems Lead',
+  employer: 'Weightless',
+  role: 'Co-founder & sole developer',
   dates: 'Jun 2026–present',
-  summary: 'Led enclosure, PCB, and firmware development for a radar sensor that reports live gym equipment availability.',
+  summary: 'Built the software for a gym-equipment procurement platform that helps independent gym owners price equipment lists and evaluate dealer quotes against current listings.',
   project: 'weightless',
 } as const;
 
-export const experience: readonly { employer: string; role: string; dates: string; summary: string; project?: ProjectId }[] = [
+const limerock = {
+  employer: 'Limerock Resources',
+  role: 'Intern',
+  dates: 'May–Jun 2025',
+  summary: 'Analyzed well performance and production decline in Excel and built a valuation model for an upstream natural gas producer.',
+  project: 'limerock',
+} as const;
+
+export const experience = [
   weightless,
   hdr,
+  limerock,
+];
+
+export const clubs = [
   {
-    employer: 'Limerock Resources',
-    role: 'Intern',
-    dates: 'May–Jun 2025',
-    summary: 'Analyzed well performance and production decline in Excel and built a valuation model for an upstream natural gas producer.',
+    name: 'Lehigh Baja SAE',
+    role: 'Chassis team member',
+    dates: 'Sep 2024–present',
+    summary: 'Work with teammates on Lehigh’s off-road competition vehicle. Use SolidWorks and machining tools to prototype chassis components and analyze stresses and strains within manufacturing tolerances.',
+  },
+  {
+    name: 'Lehigh Scholars of Finance',
+    role: 'Member',
+    dates: 'Sep 2025–present',
+    summary: 'Participate in leadership and ethics training and work with mentors and peers to explore principled decision-making in finance.',
   },
 ];
 
@@ -76,13 +95,14 @@ export const projects: readonly Project[] = [
     summary: 'A C++ tool that predicts a student’s GraderWorks score and shows where a SolidWorks part needs revision before submission.',
     role: 'Lead author and primary developer',
     tools: ['C++', 'SolidWorks API', 'STL comparison'],
-    status: 'ASEE conference paper · Tool in development',
+    status: 'Tool in development',
     objective: 'Retrospective grades were within 0.5 points of GraderWorks for 67 of 68 students.',
     publication: {
       title: 'Grade Before You Submit: A Self-Assessment Tool for CAD Modeling Assignments',
       authors: 'Luca Netter and Jordan Inacio',
       venue: 'ASEE Mid-Atlantic Section Fall Conference · 2026',
       pdf: asset('files/luca-netter-asee-research-paper.pdf'),
+      pages: Array.from({ length: 21 }, (_, page) => asset(`images/research/paper-${String(page + 1).padStart(2, '0')}.webp`)),
     },
     study: {
       problem: 'Students in Lehigh’s introductory CAD course get detailed rubric feedback after the deadline. A part can look correct while missing a dimension, using the wrong feature order, or leaving a sketch under-defined.',
@@ -94,22 +114,31 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'weightless',
-    title: 'WeightLess Sensor Hardware',
-    treeName: 'WeightLess Sensor',
-    category: 'Embedded Hardware',
-    icon: 'chip',
+    title: 'Weightless',
+    treeName: 'Weightless',
+    category: 'Procurement Software',
+    icon: 'layers',
     summary: weightless.summary,
     role: weightless.role,
-    tools: ['FDM printing', 'ESP32-C3-MINI', 'HLK-LD2412', 'C++'],
-    status: weightless.dates,
-    objective: 'Classify gym equipment as in use, resting, or unoccupied and report meaningful changes in availability.',
-    study: {
-      problem: 'Gym members need to know which equipment is available, and operators need a way to measure utilization. We set out to classify each machine as in use, resting, or unoccupied.',
-      constraints: 'The sensor had to fit on standard gym equipment. Radar readings fluctuate, so the firmware needed to filter brief transitions before sending an update.',
-      contribution: 'I co-founded the three-person team and led mechanical, electrical, and firmware development. I designed a 120 × 100 × 30 mm FDM-printed enclosure and a custom PCB with an ESP32-C3-MINI and HLK-LD2412 radar. My C++ firmware parses radar data over UART, filters state changes for 3–5 seconds, and sends selected updates over Wi-Fi and HTTP.',
-      evidence: 'The assembled prototype fit standard gym equipment and passed initial durability testing. Filtering state changes let the sensor send fewer database updates.',
-      next: 'Measure classification accuracy and update latency across different equipment types and levels of gym activity.',
+    tools: ['Listing normalization', 'Product matching', 'Price benchmarks'],
+    status: 'Early pilot',
+    objective: 'Help gym owners build equipment lists, compare available options, and evaluate dealer quotes before committing to a purchase.',
+    image: {
+      src: asset('images/weightless-sample-list.webp'),
+      alt: 'Weightless sample equipment list showing a budget summary and a power rack price plotted against a benchmark range.',
+      caption: 'Weightless sample list with illustrative prices',
     },
+    study: {
+      problem: 'Independent gym owners can get very different quotes for the same equipment purchase. Current prices are spread across dealers, manufacturers, and retailers, making it hard to tell whether a quote is reasonable.',
+      constraints: 'Equipment prices are comparable within the same type, tier, and condition. The benchmark counts each product once, then shows the middle 50% of current prices and the median when at least five distinct products qualify.',
+      contribution: 'I’ve done all of the technical work on Weightless to date. I built the equipment-list and comparison tools, the daily listing data pipeline, and the benchmark calculations. I also built the workflow for analyst-reviewed quote reports, including the evidence and methodology recorded with each report version.',
+      evidence: 'Weightless is in an early pilot with independent gyms. More than 20 owner interviews and feedback on mockups shaped the product. The sample list shows how the interface presents prices and ranges using illustrative data.',
+      next: 'Add verified purchase prices as transactions come in so owners can compare quotes with what similar gyms paid.',
+    },
+    links: [
+      { label: 'Visit Weightless', href: 'https://joinweightless.com/' },
+      { label: 'Read the pricing methodology', href: 'https://joinweightless.com/methodology' },
+    ],
   },
   {
     id: 'hdr',
@@ -122,6 +151,11 @@ export const projects: readonly Project[] = [
     tools: ['IESVE', 'AutoCAD', 'Revit'],
     status: hdr.dates,
     objective: 'Translate load calculations into equipment sizing, distribution layouts, and drawings for submittal.',
+    workflow: [
+      { label: 'Survey', detail: 'Field measurements' },
+      { label: 'Calculate', detail: 'HVAC loads and equipment' },
+      { label: 'Coordinate', detail: 'Duct, pipe, and drawing layouts' },
+    ],
     study: {
       problem: 'Commercial and industrial facilities needed HVAC designs sized for their expected heating and cooling loads. The designs also had to fit the available space.',
       constraints: 'The buildings ranged from 2,000 to 18,000 square feet. Load calculations depended on the envelope, glazing, occupancy, internal loads, ventilation, and local weather.',
@@ -131,24 +165,31 @@ export const projects: readonly Project[] = [
     },
   },
   {
-    id: 'baja-sae',
-    title: 'Lehigh Baja SAE',
-    treeName: 'Lehigh Baja SAE',
-    category: 'Vehicle Engineering',
-    icon: 'wrench',
-    summary: 'Chassis team work on Lehigh’s student-designed off-road vehicle for the SAE collegiate competition.',
-    role: 'Chassis team member',
-    tools: ['SolidWorks', 'Machining tools'],
-    status: 'Chassis team · joined Sep 2024',
-    objective: 'Support chassis prototyping and analysis within manufacturing tolerances.',
+    id: 'limerock',
+    title: limerock.employer,
+    treeName: limerock.employer,
+    category: 'Engineering & Investment Internship',
+    icon: 'chart',
+    summary: limerock.summary,
+    role: limerock.role,
+    tools: ['Excel', 'Decline curve analysis', 'Financial modeling'],
+    status: limerock.dates,
+    objective: 'Connect well performance and production forecasts to an upstream asset valuation.',
+    workflow: [
+      { label: 'Review', detail: 'Well performance and maintenance' },
+      { label: 'Forecast', detail: 'Production decline curves' },
+      { label: 'Value', detail: 'Commodity prices, production, and reserves' },
+    ],
     study: {
-      problem: 'The team designs and manufactures an off-road vehicle for the annual Baja SAE collegiate competition.',
-      constraints: 'Chassis parts have to satisfy fit and manufacturing tolerances while handling expected loads.',
-      contribution: 'As a chassis team member, I worked with teammates and used SolidWorks and machining tools to prototype and analyze chassis components for stress and strain.',
-      evidence: 'The résumé documents my role on the chassis team and its design, prototyping, and machining work.',
-      next: 'Compare a documented design iteration against fit-up and measurement data from fabrication.',
+      problem: 'The engineering and investment teams needed to evaluate upstream oil and gas assets using well performance and production data.',
+      constraints: 'Valuing a natural gas producer required bringing together production forecasts, commodity price assumptions, and reserve data.',
+      contribution: 'I analyzed well performance, production decline curves, and maintenance metrics in Excel. I also built a financial valuation model for an upstream natural gas producer.',
+      evidence: 'The engineering and investment teams used my findings in internal asset review discussions.',
     },
   },
+];
+
+export const codingProjects: readonly Project[] = [
   {
     id: 'swvcs',
     title: 'SolidWorks Version Control',
@@ -171,28 +212,49 @@ export const projects: readonly Project[] = [
     links: [{ label: 'Source on GitHub', href: 'https://github.com/lucanetter/swvcs' }],
   },
   {
-    id: 'cad-archive',
-    title: 'CAD & Coding Archive',
-    treeName: 'CAD & Coding Archive',
-    category: 'Coursework & Tools',
+    id: 'vehicle-data-analyzer',
+    title: 'Vehicle Dynamics Dashboard',
+    treeName: 'Vehicle Dynamics Dashboard',
+    category: 'Engineering Data Visualization',
     icon: 'archive',
-    summary: 'Selected SolidWorks exports, a Python vehicle-data dashboard, and a Java graphics engine.',
-    role: 'CAD modeling and software development',
-    tools: ['SolidWorks', 'Python', 'Matplotlib', 'Java'],
-    status: 'Selected work',
-    objective: 'Make the original files and coursework available for inspection.',
+    summary: 'A Python desktop application for filtering vehicle test data and plotting speed, acceleration, fuel consumption, and braking.',
+    role: 'Desktop dashboard development',
+    tools: ['Python', 'PyQt6', 'Matplotlib', 'pandas'],
+    status: 'ENGR 10 final project',
+    objective: 'Make it easy to inspect vehicle behavior across different driving profiles.',
     image: { src: asset('images/vehicle_dynamics_1.png'), alt: 'Vehicle data visualization dashboard from the ENGR 10 project', caption: 'ENGR 10 vehicle data dashboard' },
     study: {
-      problem: 'These projects explore three engineering workflows: modeling physical parts, making vehicle data readable, and implementing 3D transformations.',
-      constraints: 'The dashboard expects structured data and filters valid vehicle and profile combinations. The graphics engine uses Java’s built-in libraries.',
-      contribution: 'I modeled SolidWorks practice and reverse-engineering components, developed a Python vehicle dashboard with five plot types, and built a Java graphics engine using vector and matrix transformations.',
-      evidence: 'The archive includes original STL exports, a dashboard screenshot, and the ENGR 10 project report.',
-      next: 'Add annotated CAD drawings and graphics examples showing the underlying modeling and rendering decisions.',
+      problem: 'A CSV of vehicle test data makes it hard to see where a driving profile changes speed, fuel consumption, or braking behavior.',
+      constraints: 'Vehicle types and driving profiles vary by file. The dashboard limits filter choices to combinations that exist in the loaded data.',
+      contribution: 'I built the PyQt6 dashboard around CSV import, linked vehicle and driving-profile selectors, and five Matplotlib plots. A separate control runs the provided data generator and loads the resulting test file.',
+      evidence: 'The project report and screenshots show the controls and example plots. The source documents how to run the dashboard.',
     },
     links: [
       { label: 'Vehicle dashboard report (PDF)', href: asset('files/ENGR%2010%20Final%20Project.pdf') },
-      { label: 'Vehicle dashboard source', href: 'https://github.com/lucanetter/engr10final' },
+      { label: 'Source on GitHub', href: 'https://github.com/lucanetter/engr10final' },
     ],
+  },
+  {
+    id: 'space-simulations',
+    title: 'Space Simulations',
+    treeName: 'Space Simulations',
+    category: 'Physics & 3D Graphics',
+    icon: 'cube',
+    summary: 'Two Processing sketches explore post-impact lunar debris and the geometry of a speculative Dyson shell.',
+    role: 'Simulation and visualization development',
+    tools: ['Processing', 'Java', 'Vector math', 'PeasyCam'],
+    status: 'Exploratory prototypes',
+    objective: 'Use interactive 3D sketches to explore how model assumptions affect what appears on screen.',
+    workflow: [
+      { label: 'Lunar debris', detail: 'Track particles under mutual gravity and merge overlapping bodies' },
+      { label: 'Dyson shell', detail: 'Resize the star and inspect a rotating dodecahedral structure' },
+    ],
+    study: {
+      problem: 'A lunar giant-impact scenario and a conceptual shell around a star both benefit from a 3D view of how their parts move and fit together.',
+      constraints: 'The lunar sketch starts after the impact with idealized debris particles and merges overlapping particles. The Dyson shell sketch uses a dodecahedral frame with simplified geometry and rotation assumptions.',
+      contribution: 'I implemented vector operations, pairwise gravitational acceleration, position updates, and momentum-based merges for the lunar sketch. For the Dyson shell, I built the structure geometry, star-radius controls, and an orbit camera.',
+      evidence: 'The lunar sketch visualizes debris motion and merging over time. The shell sketch updates the displayed geometry and estimated mass as the star radius changes.',
+    },
   },
 ];
 
@@ -218,13 +280,3 @@ export const cadFiles = [
 }));
 
 export type CadFile = (typeof cadFiles)[number];
-
-export const bracket = {
-  label: 'Mounting bracket',
-  sketch: asset('images/mounting-bracket.webp'),
-  regions: [
-    { name: 'Bore rim', score: '0.88', anchor: [0.52, 1.98, -0.65], description: 'The sampled bore rim has a local offset. A difference here could affect fit with a mating pin.' },
-    { name: 'Mounting hole', score: '0.62', anchor: [1.62, 0.28, 1.02], description: 'The sample highlights a shifted hole edge. Inspecting the rim helps identify where fastener alignment could change.' },
-    { name: 'Gusset transition', score: '0.35', anchor: [-1.35, 1.12, -0.08], description: 'The sample shows a smaller difference along the reinforcement where the gusset meets the upright.' },
-  ],
-} as const;

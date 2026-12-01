@@ -92,9 +92,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .path-current { color: #253737; font-weight: 730; overflow: hidden; text-overflow: ellipsis; }
 .path-detail { font-weight: 650; }
 .path-actions { display: flex; gap: 5px; margin-left: auto; }
-.path-paper-link, .path-case-link { display: inline-flex; align-items: center; flex: none; gap: 4px; padding: 4px 6px; min-height: 34px; font-weight: 700; }
-.path-case-link { display: none; }
-.path-paper-link + .path-case-link { display: inline-flex; }
+.path-case-link { display: none; align-items: center; flex: none; gap: 4px; padding: 4px 6px; min-height: 34px; font-weight: 700; }
+.path-actions.has-paper .path-case-link { display: inline-flex; }
 .mobile-project-picker, .mobile-project-intro { display: none; }
 @container (max-width: 1030px) {
   .path-case-link { display: inline-flex; }
@@ -119,7 +118,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   font-size: .875rem;
   font-weight: 760;
 }
-.file-count, .pane-meta, .inspection-meta { flex: none; color: #505f56; font: 600 .72rem/1.2 var(--mono); letter-spacing: .035em; }
+.file-count, .pane-meta { flex: none; color: #505f56; font: 600 .72rem/1.2 var(--mono); letter-spacing: .035em; }
 .project-tree { background: #efeee2; border-right: 1px solid #a8aea0; }
 .tree-directory {
   display: flex;
@@ -150,10 +149,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .project-tree a.selected { background: #f1dfad; border: 1px solid #ac9560; box-shadow: inset 2px 0 #ad7c2a; }
 .project-tree a.selected svg { color: #795c24; }
 .inspection-pane { min-width: 0; background: #eeeee5; border-right: 1px solid #a8aea0; }
-.geometry { display: flex; flex-direction: column; min-width: 0; }
+.paper-reader { background: #e9e9dd; }
+.paper-toolbar, .paper-pagination { display: flex; align-items: center; gap: 6px; }
+.paper-toolbar { justify-content: space-between; padding: 7px 9px; border-bottom: 1px solid #aaafa2; }
+.paper-pagination { color: #384942; font-size: .82rem; }
+.paper-pagination button, .paper-zoom, .paper-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 7px;
+  font-size: .81rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.paper-pagination button { min-width: 34px; }
+.paper-pagination button:first-child svg { transform: rotate(180deg); }
+.paper-pagination button:disabled { opacity: .48; cursor: default; }
+.paper-pagination select { min-height: 34px; border: 1px solid #858c82; border-radius: 0; background: var(--paper); color: #27332e; font: inherit; padding-inline: 4px; }
+.paper-pagination select:focus-visible { outline: 2px solid #9b550a; outline-offset: 2px; }
+.paper-viewport { height: clamp(345px, 56vh, 600px); overflow: auto; background: #535e5c; padding: 9px; }
+.paper-viewport:focus-visible { outline-offset: -3px; }
+.paper-viewport > p { padding: 10px; background: var(--paper); }
+.paper-page { width: 100%; height: auto; max-width: 840px; margin-inline: auto; background: #fff; box-shadow: 1px 2px 4px #152824a0; }
+.paper-viewport.zoomed .paper-page { width: max(760px, 125%); max-width: none; }
 .model-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 11px; }
 .mode-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
-.model-tools button, .inspect-button {
+.model-tools button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -194,7 +217,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .static-preview img { width: 100%; height: auto; }
 .viewport[data-renderer="webgl"] .static-preview { visibility: hidden; }
 .viewport-overlay { z-index: 3; pointer-events: none; }
-.model-name, .model-projection, .model-demo {
+.model-name, .model-projection {
   position: absolute;
   color: #d8e4d5;
   font: 600 .72rem/1.2 var(--mono);
@@ -203,29 +226,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .model-name { display: flex; align-items: center; gap: 7px; left: 17px; top: 17px; }
 .model-name i, .window-status i, .task-meta i, .project-status i { display: inline-block; width: 7px; height: 7px; background: #6cbb94; flex: none; }
 .model-projection { right: 16px; top: 17px; color: #adc5b8; }
-.model-demo { bottom: 16px; right: 16px; color: #eed095; }
-.viewport-axes { position: absolute; bottom: 12px; left: 15px; filter: drop-shadow(0 1px #10282f); }
-.viewport-axes text { font: 600 11px var(--mono); }
-.model-pin, .static-pin {
-  position: absolute;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -50%);
-  border: 1px solid #fff4ce;
-  border-radius: 50%;
-  background: #f0bb58;
-  box-shadow: 0 0 0 4px #0c21299e;
-  color: #29251a;
-  font: 700 .76rem var(--mono);
-  pointer-events: none;
-}
-.model-pin[data-occluded="true"] { opacity: .55; border-style: dashed; }
-.static-pin--0 { top: 28%; left: 61%; }
-.static-pin--1 { top: 81%; left: 58%; }
-.static-pin--2 { top: 40%; left: 36%; }
 .viewport-caption {
   display: flex;
   align-items: center;
@@ -235,14 +235,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   font-size: .78rem;
   color: #4b5e54;
 }
-.inspection-controls { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 7px 11px 12px; }
-.inspect-button { padding-inline: 10px; }
-.deviation-panel { padding: 0 12px 13px; color: #37473d; font-size: .84rem; line-height: 1.5; }
-.deviation-panel p { margin: 5px 0 0; }
-.deviation-legend { display: flex; align-items: center; gap: 8px; font: 650 .75rem/1.2 var(--mono); }
-.legend-scale { flex: 1; max-width: 255px; height: 9px; border: 1px solid #6c8075; background: linear-gradient(90deg, #28669d, #55baa5, #f4a345); }
-.deviation-panel .region-detail { margin-top: 9px; padding: 8px 10px; background: #f5e8c4; border-left: 2px solid #a98743; }
-.region-detail strong { display: block; }
 
 .project-summary { background: var(--paper); min-width: 0; }
 .summary-body { padding: 21px clamp(13px, 1.48vw, 24px) 19px; }
@@ -322,9 +314,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .publication-note { margin-bottom: 10px; }
 .publication-note cite { font-style: normal; }
 .extra-image img { border: 1px solid #829685; }
-.cad-files summary { min-height: 38px; cursor: pointer; padding: 9px 0; font-size: .89rem; font-weight: 700; }
-.cad-files ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.cad-files a { display: inline-flex; gap: 6px; align-items: center; text-decoration: underline; font-size: .88rem; }
 
 .document { flex: 1; padding: clamp(17px, 3vw, 31px); overflow: auto; background: var(--paper); }
 .document-mark { display: inline-grid; place-items: center; width: 47px; height: 47px; background: #e6e8d8; color: #41675c; border: 1px solid #9fac99; }
@@ -338,12 +327,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .experience-list h3 { margin: 0; font-size: 1rem; }
 .experience-list h3 .text-link { font-size: inherit; }
 .experience-list .experience-role { color: #40594f; font-weight: 650; font-size: .88rem; }
-.contact-list { display: grid; gap: 8px; margin-top: 17px; }
-.contact-list a { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: #eaeade; border: 1px solid #b0b8a6; padding: 8px 11px; min-height: 50px; }
-.contact-list a:hover { background: #f1dfad; }
-.contact-list a strong, .contact-list a small { display: block; }
-.contact-list a small { color: #43584f; font-size: .86rem; overflow-wrap: anywhere; }
-.contact-list a > svg { color: #48695e; }
+.document-links { display: grid; gap: 8px; margin-top: 17px; }
+.document-links a { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: #eaeade; border: 1px solid #b0b8a6; padding: 8px 11px; min-height: 50px; }
+.document-links a:hover { background: #f1dfad; }
+.document-links a strong, .document-links a small { display: block; }
+.document-links a small { color: #43584f; font-size: .86rem; overflow-wrap: anywhere; }
+.document-links a > svg { color: #48695e; }
+.archive-files { max-width: 760px; margin-top: 0; }
 
 .terminal, .terminal-loading { flex: 1; min-height: 0; background: #132c31; color: #e6efdb; }
 .terminal-loading { padding: 12px; margin: 0; }
@@ -406,22 +396,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .mobile-project-intro h1 { font-size: clamp(1.65rem, 6.9vw, 2.2rem); margin: 7px 0 6px; }
   .mobile-project-intro .summary-lead { margin-bottom: 8px; }
   .pane-heading { min-height: 37px; padding: 6px 8px; }
-  .geometry-heading { min-height: 35px; }
+  .paper-pagination button, .paper-pagination select, .paper-open, .paper-zoom { min-height: 40px; }
+  .paper-pagination select { font-size: 1rem; }
   .model-tools { padding: 7px; gap: 3px; }
   .model-tools button { min-height: 40px; font-size: .75rem; padding-inline: 5px; gap: 3px; }
   .model-tools button svg { width: 14px; }
   .reset-view-suffix { display: none; }
   .viewport-figure { margin: 0 7px; }
   .viewport { height: clamp(226px, 43vh, 390px); }
-  .model-name, .model-projection, .model-demo { font-size: .63rem; }
+  .model-name, .model-projection { font-size: .63rem; }
   .model-name { left: 12px; top: 12px; }
   .model-projection { top: 12px; right: 12px; }
-  .model-demo { right: 12px; bottom: 13px; }
   .viewport::after { inset: 5px; }
-  .viewport-axes { left: 9px; bottom: 9px; width: 53px; height: 49px; }
-  .inspection-controls { padding: 6px 7px 9px; }
-  .deviation-panel { scroll-margin-bottom: 63px; }
-  .inspect-button { min-height: 42px; }
   .summary-body { padding: 13px 12px; }
   .case-link { width: 100%; min-height: 44px; }
   .document { min-height: 330px; }
@@ -471,7 +457,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .cad-figure { padding-bottom: 9px; }
 .cad-viewport { height: clamp(256px, 44vh, 475px); }
 .cad-viewport .static-preview { width: min(100%, calc(1.46 * 100cqh)); }
-.cad-files > .action { margin-bottom: 9px; }
 
 @media (max-width: 760px) {
   .cad-studio { display: block; }

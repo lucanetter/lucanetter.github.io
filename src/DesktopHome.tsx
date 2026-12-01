@@ -16,7 +16,7 @@ function Shortcut({ item, onMenu }: { item: ShellItem; onMenu: (event: MouseEven
   return <Link {...props} to={item.to ?? '/'}>{body}</Link>;
 }
 
-export function DesktopHome({ items, onMenu }: { items: ShellItem[]; onMenu: (event: MouseEvent, items: ShellItem[]) => void }) {
+export function DesktopHome({ items, folders, onMenu }: { items: ShellItem[]; folders: ShellItem[]; onMenu: (event: MouseEvent, items: ShellItem[]) => void }) {
   return <>
     <div className="desktop-contents">
       <nav className="desktop-icons" aria-label="Desktop applications">
@@ -25,6 +25,7 @@ export function DesktopHome({ items, onMenu }: { items: ShellItem[]; onMenu: (ev
       <nav className="desktop-icons project-icons" aria-label="Project shortcuts">
         {projects.map((project) => <Shortcut key={project.id}
           item={{ label: project.treeName, icon: project.icon, to: projectPath(project.id) }} onMenu={onMenu} />)}
+        {folders.map((item) => <Shortcut key={item.label} item={item} onMenu={onMenu} />)}
       </nav>
     </div>
     <aside className="wallpaper-signature" aria-label="Workstation owner">

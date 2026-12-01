@@ -8,7 +8,7 @@
       const path = location.pathname.replace(/\/$/, '');
       if (path === '/resume') {
         location.replace('/resume.pdf');
-      } else if (/^\/(projects|cad|models|about|terminal|contact)(\/|$)/.test(path)) {
+      } else if (/^\/(projects|cad|models|clubs|archive|about|terminal|contact)(\/|$)/.test(path)) {
         location.replace('/#' + path);
       }
     </script>

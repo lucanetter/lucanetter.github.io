@@ -2,13 +2,13 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useStat
 import { HashRouter, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Rnd } from 'react-rnd';
 import { Icon, type IconName } from './Icon';
-import { cadFiles, experience, person, type ProjectId } from './content';
+import { cadFiles, clubs, experience, person, type ProjectId } from './content';
 import { CadStudio } from './CadStudio';
 import { DesktopHome } from './DesktopHome';
 import { ProjectExplorer } from './ProjectExplorer';
 import { ShellIcon } from './ShellIcon';
 import { ShellMenu, type ShellItem } from './ShellMenu';
-import { appIds, applications, cadPath, fitBox, freshWorkspace, initialBox, projectPath, readRoute, workspaceReducer, type AppId, type Area, type Box } from './workspace';
+import { appIds, applications, cadPath, fitBox, freshWorkspace, initialBox, isExplorer, projectPath, readRoute, workspaceReducer, type AppId, type Area, type Box } from './workspace';
 
 const Terminal = lazy(() => import('./Terminal'));
 const mobileQuery = '(max-width: 760px)';
@@ -45,7 +45,7 @@ function Frame({ id, front, layer, shown, area, box, maximized, mobile, focus, m
   const app = applications[id];
   const normalBox = box ? fitBox(box, area) : initialBox(id, area);
   const bounds = maximized ? { x: 0, y: 0, width: area.width, height: area.height } : normalBox;
-  const minimumWidth = id === 'projects' || id === 'cad' ? 625 : 340;
+  const minimumWidth = isExplorer(id) ? 625 : 340;
   const movable = !mobile && !maximized;
 
   function moveWithKeys(event: KeyboardEvent<HTMLDivElement>) {
@@ -114,19 +114,33 @@ function About() {
     <div className="document-mark"><Icon name="user" size={30} /></div>
     <h1>{person.name}</h1>
     <p className="document-lead">Mechanical engineering student at {person.university}, graduating in {person.graduation}.</p>
-    <p>I’m interested in how software and design decisions translate into physical systems, from geometry checks in CAD to embedded hardware and building services.</p>
+    <p>I’m interested in how software and design decisions translate into physical systems, from CAD assessment and building services to equipment purchasing.</p>
     <div className="document-actions">
       <ResumeLink className="action primary"><Icon name="file" size={17} />View résumé PDF</ResumeLink>
       <ResumeLink download className="action bevel"><Icon name="download" size={17} />Download PDF</ResumeLink>
     </div>
     <h2>Experience</h2>
     <ul className="experience-list">{experience.map(({ employer, role, dates, summary, project }) => <li key={employer}>
-      <h3>{project ? <Link className="text-link" to={projectPath(project)}>{employer}</Link> : employer}</h3>
+      <h3><Link className="text-link" to={projectPath(project)}>{employer}</Link></h3>
       <p className="experience-role">{role} · {dates}</p>
       <p>{summary}</p>
     </li>)}</ul>
     <h2>Areas of interest</h2>
     <ul className="interest-list">{person.interests.map((interest) => <li key={interest}>{interest}</li>)}</ul>
+  </div>;
+}
+
+function Clubs() {
+  return <div className="explorer">
+    <div className="path-bar"><Icon name="folder" size={18} /><span>Clubs</span></div>
+    <div className="document">
+      <ul className="experience-list" aria-label="Clubs and extracurriculars">{clubs.map(({ name, role, dates, summary }) => <li key={name}>
+        <h3>{name}</h3>
+        <p className="experience-role">{role} · {dates}</p>
+        <p>{summary}</p>
+      </li>)}</ul>
+    </div>
+    <div className="window-status"><span>{clubs.length} items</span><span>{person.university}</span></div>
   </div>;
 }
 
@@ -140,7 +154,7 @@ function Contact() {
     <div className="document-mark"><Icon name="mail" size={30} /></div>
     <h1>Contact</h1>
     <p className="document-lead">Get in touch about engineering work, research, or project collaboration.</p>
-    <div className="contact-list">
+    <div className="document-links">
       {channels.map(({ name, description, icon, href }) => <a key={name} href={href} {...(name === 'Email' ? {} : { target: '_blank', rel: 'noreferrer' })}>
         <Icon name={icon} size={22} /><span><strong>{name}</strong><small>{description}</small></span><Icon name="external" size={16} />
       </a>)}
@@ -175,9 +189,11 @@ function Workspace() {
   const [lastProject, setLastProject] = useState<ProjectId>('cad-grader');
   const [lastModel, setLastModel] = useState(cadFiles[0].id);
   const [lastStudy, setLastStudy] = useState(false);
+  const [lastArchive, setLastArchive] = useState<{ project?: ProjectId; study?: boolean }>({});
   const [resetVersion, setResetVersion] = useState(0);
   const [terminalVisited, setTerminalVisited] = useState(false);
-  const projectId = route.project ?? lastProject;
+  const projectId = (route.id === 'projects' ? route.project : undefined) ?? lastProject;
+  const archivePage = route.id === 'archive' ? route : lastArchive;
   const modelId = route.model ?? lastModel;
   const study = route.id === 'projects' ? Boolean(route.study) : lastStudy;
   const home = route.id === null;
@@ -201,9 +217,12 @@ function Workspace() {
     routedApp.current = next.id;
     if (next.id) dispatch({ type: 'open', id: next.id });
     if (next.id === 'terminal') setTerminalVisited(true);
-    if (next.project) setLastProject(next.project);
     if (next.model) setLastModel(next.model);
-    if (next.id === 'projects') setLastStudy(Boolean(next.study));
+    if (next.id === 'projects') {
+      if (next.project) setLastProject(next.project);
+      setLastStudy(Boolean(next.study));
+    }
+    if (next.id === 'archive') setLastArchive({ project: next.project, study: next.study });
     if (entering && next.id) {
       const frame = requestAnimationFrame(() => {
         stage.current?.querySelector<HTMLElement>(`.window--${next.id}`)?.focus({ preventScroll: true });
@@ -239,6 +258,7 @@ function Workspace() {
   function pathFor(id: AppId, preserveCase = false) {
     if (id === 'projects') return projectPath(projectId, preserveCase && study);
     if (id === 'cad') return cadPath(modelId);
+    if (id === 'archive' && preserveCase && archivePage.project) return projectPath(archivePage.project, archivePage.study);
     return `/${id}`;
   }
 
@@ -261,6 +281,7 @@ function Workspace() {
     setResetVersion((version) => version + 1);
     setLastProject('cad-grader');
     setLastStudy(false);
+    setLastArchive({});
     setLastModel(cadFiles[0].id);
     navigate('/');
     startButton.current?.focus({ preventScroll: true });
@@ -309,6 +330,10 @@ function Workspace() {
     { id: 'shortcut-terminal', label: 'LAB Terminal', icon: 'terminal', to: '/terminal' },
     { id: 'shortcut-contact', label: 'Contact', icon: 'mail', to: '/contact' },
   ];
+  const folders: ShellItem[] = [
+    { id: 'shortcut-clubs', label: 'Clubs', icon: 'folder', to: '/clubs', separator: true },
+    { id: 'shortcut-archive', label: 'Coding Archive', icon: 'archive', to: '/archive' },
+  ];
   const desktopItem: ShellItem = { label: 'Show desktop', icon: 'desktop', to: '/' };
   const resetItem: ShellItem = { label: 'Reset workspace', icon: 'reset', run: resetWorkspace };
 
@@ -318,13 +343,12 @@ function Workspace() {
         if (!(event.target instanceof Element) || event.target.closest('.window')) return;
         contextMenu(event, [desktopItems[0], desktopItems[1], { ...resetItem, separator: true }]);
       }}>
-      {(!mobile || home) && <DesktopHome items={desktopItems} onMenu={contextMenu} />}
+      {(!mobile || home) && <DesktopHome items={desktopItems} folders={folders} onMenu={contextMenu} />}
       {appIds.map((id) => {
         const entry = state.windows[id];
         const shown = !home && (mobile ? id === route.id : entry.mode === 'open');
         const render3D = shown && activeApp === id;
-        if ((id === 'projects' || id === 'cad') && entry.mode === 'closed' && !shown) return null;
-        if (id !== 'projects' && id !== 'cad' && id !== 'terminal' && !shown) return null;
+        if (id !== 'terminal' && !shown && (!isExplorer(id) || entry.mode === 'closed')) return null;
         if (id === 'terminal' && !terminalVisited) return null;
         return <Frame key={id} id={id} area={area} shown={shown} mobile={mobile} box={entry.box} maximized={entry.maximized}
           front={mobile || front === id} layer={10 + state.order.indexOf(id)}
@@ -333,8 +357,10 @@ function Workspace() {
           maximize={() => dispatch({ type: 'maximize', id })}
           minimize={() => dismiss(id, 'minimize')}
           close={() => dismiss(id, 'close')}>
-          {id === 'projects' && <ProjectExplorer key={resetVersion} id={projectId} study={study} visible={shown} active={render3D} />}
+          {id === 'projects' && <ProjectExplorer key={resetVersion} id={projectId} study={study} visible={shown} />}
+          {id === 'archive' && <ProjectExplorer key={resetVersion} id={archivePage.project} study={Boolean(archivePage.study)} visible={shown} archive />}
           {id === 'cad' && <CadStudio modelId={modelId} active={render3D} />}
+          {id === 'clubs' && <Clubs />}
           {id === 'about' && <About />}
           {id === 'contact' && <Contact />}
           {id === 'terminal' && <Suspense fallback={<p className="terminal-loading">Opening terminal…</p>}>
@@ -370,7 +396,7 @@ function Workspace() {
       </div>
       <div className="system-tray"><Link to="/about" title="About Luca Netter" aria-label="Workstation profile"><ShellIcon name="user" size={16} /></Link><Clock /></div>
     </footer>
-    {menu?.kind === 'start' && <ShellMenu items={[...desktopItems, { ...desktopItem, separator: true }, resetItem]} onDismiss={dismissMenu} />}
+    {menu?.kind === 'start' && <ShellMenu items={[...desktopItems, ...folders, { ...desktopItem, separator: true }, resetItem]} onDismiss={dismissMenu} />}
     {menu?.kind === 'context' && <ShellMenu items={menu.items} position={menu.position} onDismiss={dismissMenu} />}
   </>;
 }

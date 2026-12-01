@@ -10,6 +10,7 @@ const cream = '#ffdf92';
 const paper = '#f3edcf';
 
 const glyphs: Partial<Record<IconName, ReactNode>> = {
+  chart: <><path fill={ink} d="M2 3h28v26H2Z"/><path fill={paper} d="M4 5h24v22H4Z"/><path fill={navy} d="M7 8h2v15h16v2H7Z"/><path fill={gold} d="M11 18h3v4h-3Zm5-4h3v8h-3Zm5-5h3v13h-3Z"/></>,
   logo: <><path fill={ink} d="M13 2h6v2h4v2h4v2h2v15h-2v2h-4v2h-4v2h-6v-2H9v-2H5v-2H3V8h2V6h4V4h4Z"/><path fill={cream} d="M13 4h6v2h4v2h4v2h-4v2h-4v2h-6v-2H9v-2H5V8h4V6h4Z"/><path fill={gold} d="M5 12h4v2h4v2h2v11h-2v-2H9v-2H5Z"/><path fill={navy} d="M17 16h2v-2h4v-2h4v11h-4v2h-4v2h-2Z"/><path fill={pale} d="M13 6h4v2h4v2h-4V8h-4Z"/></>,
   folder: <><path fill={ink} d="M2 5h12l3 3h13v19H2Z"/><path fill={gold} d="M4 7h9l3 3h12v14H4Z"/><path fill={cream} d="M4 7h9l2 2H4Zm1 5h24v12H5Z"/><path fill={gold} d="M5 23h24v3H5Z"/><path fill={paper} d="M6 12h22v2H6Z"/></>,
   cad: <><path fill={ink} d="M1 3h30v22H21v2h6v3H5v-3h6v-2H1Z"/><path fill={pale} d="M2 4h28v2H2Zm0 2h2v17H2Z"/><path fill={mint} d="M4 6h25v17H4Zm9 19h7v2h5v2H7v-2h6Z"/><path fill={navy} d="M6 7h21v14H6Z"/><path fill={cream} d="m16 8 7 4v5l-7 4-7-4v-5Z"/><path fill={gold} d="m10 13 6 3v4l-6-4Zm7 3 5-3v4l-5 3Z"/><path fill={ink} d="m10 12 6 3 6-3v1l-5 3v4h-2v-4l-5-3Z"/></>,

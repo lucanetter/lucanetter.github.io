@@ -1,7 +1,7 @@
-import { cadFiles, projects, type ProjectId } from './content';
+import { cadFiles, codingProjects, projects, type ProjectId } from './content';
 import type { IconName } from './Icon';
 
-export type AppId = 'projects' | 'cad' | 'about' | 'terminal' | 'contact';
+export type AppId = 'projects' | 'cad' | 'clubs' | 'archive' | 'about' | 'terminal' | 'contact';
 export type Box = { x: number; y: number; width: number; height: number };
 export type Area = Pick<Box, 'width' | 'height'>;
 export type WindowState = { box?: Box; mode: 'open' | 'minimized' | 'closed'; maximized: boolean };
@@ -9,6 +9,8 @@ type Workbench = { windows: Record<AppId, WindowState>; order: AppId[] };
 export const applications: Record<AppId, { title: string; label: string; icon: IconName }> = {
   projects: { title: 'Project Explorer', label: 'Projects', icon: 'folder' },
   cad: { title: 'CAD Studio', label: 'CAD', icon: 'cad' },
+  clubs: { title: 'Clubs', label: 'Clubs', icon: 'folder' },
+  archive: { title: 'Coding Archive', label: 'Coding Archive', icon: 'archive' },
   about: { title: 'About Luca', label: 'About', icon: 'user' },
   terminal: { title: 'LAB Terminal', label: 'Terminal', icon: 'terminal' },
   contact: { title: 'Contact', label: 'Contact', icon: 'mail' },
@@ -20,6 +22,8 @@ export function freshWorkspace(): Workbench {
     windows: {
       projects: { mode: 'closed', maximized: false },
       cad: { mode: 'closed', maximized: false },
+      clubs: { mode: 'closed', maximized: false },
+      archive: { mode: 'closed', maximized: false },
       about: { mode: 'closed', maximized: false },
       terminal: { mode: 'closed', maximized: false },
       contact: { mode: 'closed', maximized: false },
@@ -62,8 +66,12 @@ export function fitBox(box: Box, area: Area): Box {
   };
 }
 
+export function isExplorer(id: AppId) {
+  return id === 'projects' || id === 'cad' || id === 'archive';
+}
+
 export function initialBox(id: AppId, area: Area): Box {
-  if (id === 'projects' || id === 'cad') {
+  if (isExplorer(id)) {
     const x = area.width >= 1200 ? 130 : 104;
     const width = Math.min(1370, area.width - x - (area.width >= 1200 ? 38 : 22));
     const height = Math.min(707, Math.max(400, area.height - 66));
@@ -75,7 +83,8 @@ export function initialBox(id: AppId, area: Area): Box {
 }
 
 export function projectPath(id: ProjectId, study = false) {
-  return `/projects/${id}${study ? '/case-study' : ''}`;
+  const section = codingProjects.some((item) => item.id === id) ? 'archive' : 'projects';
+  return `/${section}/${id}${study ? '/case-study' : ''}`;
 }
 
 export function cadPath(id: string) {
@@ -85,12 +94,19 @@ export function cadPath(id: string) {
 export function readRoute(pathname: string): { id: AppId | null; project?: ProjectId; study?: boolean; model?: string } {
   const [, section, slug, detail] = pathname.split('/');
   if (!section || section === 'workspace') return { id: null };
-  if (section === 'about' || section === 'contact' || section === 'terminal') return { id: section };
+  if (section === 'about' || section === 'contact' || section === 'terminal' || section === 'clubs') return { id: section };
   if (section === 'cad' || section === 'models') {
     const model = cadFiles.find((file) => slug === file.id || slug === `luca-netter-${file.id}` || slug === `mortise-lock-${file.id}`);
     return { id: 'cad', model: model?.id };
   }
-  if (slug === 'vehicle-data-analyzer') return { id: 'projects', project: 'cad-archive', study: true };
+  if (section === 'projects' && slug === 'baja-sae') return { id: 'clubs' };
+  if (section === 'projects' && ['cad-archive', 'vehicle-data-analyzer'].includes(slug)) {
+    return { id: 'archive', project: 'vehicle-data-analyzer', study: true };
+  }
+  const codingProject = codingProjects.find((item) => item.id === slug)?.id;
+  if (section === 'archive' || (section === 'projects' && codingProject)) {
+    return { id: 'archive', project: codingProject, study: detail === 'case-study' && Boolean(codingProject) };
+  }
   const project = projects.find((item) => item.id === slug)?.id;
   return { id: 'projects', project, study: Boolean(project && detail === 'case-study') };
 }

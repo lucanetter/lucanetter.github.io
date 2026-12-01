@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 const icons = {
+  chart: <path d="M4 4v16h16M8 16l4-5 4 2 4-7"/>,
   logo: <><path d="M12 2.6 21 7.8v8.4l-9 5.2-9-5.2V7.8Z"/><path d="m3 7.8 9 5.2 9-5.2M12 13v8.4M7.5 5.2l9 5.2v3.7"/></>,
   folder: <><path d="M3 7V5h6l2 2h10v11H3Z" fill="currentColor" fillOpacity=".21"/><path d="M3 10h18M5 18l2-8"/></>,
   user: <><rect x="3" y="5" width="18" height="14" fill="currentColor" fillOpacity=".12"/><circle cx="9" cy="10" r="2"/><path d="M5.7 16c.2-3.4 6.4-3.4 6.6 0M15 9h3m-3 4h3"/></>,

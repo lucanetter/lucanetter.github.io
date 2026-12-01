@@ -1,12 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cadFiles, cadGroups, type CadFile } from './content';
 import { Icon } from './Icon';
-import { ViewerBoundary } from './GeometryInspector';
 import type { CameraPosition, Pose } from './OrbitViewport';
 import { cadPath } from './workspace';
 
 const CadModelViewer = lazy(() => import('./CadModelViewer'));
+
+class ViewerBoundary extends Component<{ onFailure: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailure(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 const views: Record<string, CameraPosition | undefined> = {
   'Isometric': undefined,
   'Front': [0, 0, 11],

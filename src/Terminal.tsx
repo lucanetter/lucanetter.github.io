@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, type NavigateFunction } from 'react-router-dom';
-import { person, projects } from './content';
+import { codingProjects, person, projects } from './content';
 import { projectPath } from './workspace';
 
 type Entry = { command: string; output: string[]; links?: { title: string; url: string; external?: boolean }[] };
-const commands = ['help', 'desktop', 'cad', 'projects', 'open cad-grader', 'open weightless', 'open hdr', 'about', 'resume', 'contact', 'clear'];
+const commands = ['help', 'desktop', 'cad', 'projects', 'archive', 'clubs', 'open <project-id>', 'about', 'resume', 'contact', 'clear'];
+const allProjects = [...projects, ...codingProjects];
 
 export default function Terminal({ visible, navigate }: { visible: boolean; navigate: NavigateFunction }) {
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -29,6 +30,7 @@ export default function Terminal({ visible, navigate }: { visible: boolean; navi
     setDraft('');
     setInput('');
     const entry: Entry = { command: value, output: [] };
+    const project = key.startsWith('open ') ? allProjects.find((item) => item.id === key.slice(5)) : undefined;
     if (key === 'clear') {
       setEntries([]);
       return;
@@ -38,15 +40,15 @@ export default function Terminal({ visible, navigate }: { visible: boolean; navi
     } else if (key === 'desktop' || key === 'cad') {
       entry.output = [key === 'cad' ? 'CAD Studio opened.' : 'Desktop restored.'];
       navigate(key === 'cad' ? '/cad' : '/');
-    } else if (key === 'projects') {
-      entry.output = ['Project Explorer opened.'];
-      entry.links = projects.map((project) => ({ title: project.title, url: projectPath(project.id) }));
-      navigate('/projects');
-    } else if (key.startsWith('open ') && projects.some((project) => project.id === key.slice(5))) {
-      const project = projects.find((item) => item.id === key.slice(5))!;
+    } else if (key === 'projects' || key === 'archive') {
+      const items = key === 'archive' ? codingProjects : projects;
+      entry.output = [key === 'archive' ? 'Coding Archive opened.' : 'Project Explorer opened.'];
+      entry.links = items.map((item) => ({ title: item.title, url: projectPath(item.id) }));
+      navigate(`/${key}`);
+    } else if (project) {
       entry.output = [`Opened ${project.title}.`];
       navigate(projectPath(project.id));
-    } else if (key === 'about' || key === 'contact') {
+    } else if (key === 'about' || key === 'contact' || key === 'clubs') {
       entry.output = [`Opened ${key}.`];
       navigate(`/${key}`);
     } else if (key === 'resume') {
