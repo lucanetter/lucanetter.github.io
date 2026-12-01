@@ -29,11 +29,10 @@ Type `help` in the terminal to see its commands. Use the up and down arrows to r
 
 ## Content and missing assets
 
-Edit [src/content.ts](src/content.ts) for project copy, evidence, contact information, and asset paths. The résumé actions use the PDF already in the repository. The research copy uses the brief and the checker and comparison prototype documentation. WeightLess and HDR use the scope in the brief. Baja and earlier work use the repository’s résumé and project assets.
+Edit [src/content.ts](src/content.ts) for project copy, experience, contact information, and asset paths. The résumé actions use `public/resume.pdf`. **Published Research** links to the supplied ASEE conference paper at `public/files/luca-netter-asee-research-paper.pdf` and summarizes the paper’s retrospective evaluation. The HDR, WeightLess, and Limerock descriptions use the updated résumé.
 
 | Asset to supply | Where to put it |
 | --- | --- |
-| Updated résumé with research, WeightLess, and HDR scope and dates | Replace `public/resume.pdf` |
 | Original visual mockup | Attach it for visual comparison |
 | Research screenshot or approved model pair | Add `public/images/cad-grader-results.webp` and set the research project’s `image` for the case study, or place approved model data in `public/models/` for viewer integration |
 | WeightLess enclosure and assembled PCB photo | Add `public/images/weightless-prototype.webp` and set the project’s `image` |

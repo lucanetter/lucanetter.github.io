@@ -65,9 +65,9 @@ function Summary({ project }: { project: Project }) {
         <Property label="My role">{project.role}</Property>
         <Property label="Tools"><ul className="tool-list">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></Property>
         <Property label="Status"><span className="project-status"><i />{project.status}</span></Property>
-        <Property label={project.id === 'swvcs' ? 'Key result' : 'Objective'}>{project.objective}</Property>
+        <Property label={project.publication || project.id === 'swvcs' ? 'Key result' : 'Objective'}>{project.objective}</Property>
       </dl>
-      <Link className="action primary case-link" to={projectPath(project.id, true)}><Icon name="file" size={17} />Read case study</Link>
+      {!project.publication && <Link className="action primary case-link" to={projectPath(project.id, true)}><Icon name="file" size={17} />Read case study</Link>}
     </div>
   </article>;
 }
@@ -94,6 +94,12 @@ function CaseStudy({ project }: { project: Project }) {
     <div className="study-layout">
       <div>{studySections.map(([field, title]) => <section key={field}><h2>{title}</h2><p>{project.study[field]}</p></section>)}</div>
       <aside aria-label="Project artifacts">
+        {project.publication && <div className="artifact-note publication-note">
+          <h2><cite>{project.publication.title}</cite></h2>
+          <p>{project.publication.authors}</p>
+          <p>{project.publication.venue}</p>
+          <a className="action primary" href={project.publication.pdf} target="_blank" rel="noreferrer"><Icon name="file" size={17} />Read paper (PDF)</a>
+        </div>}
         {project.id === 'cad-grader' ? <>
           {project.image && <Preview project={project} />}
           <div className="artifact-note"><Icon name="inspect" size={24} /><h2>Geometry demonstration</h2><p>Rotate the sample bracket and inspect three regions of normalized surface deviation.</p><Link className="action primary" to={projectPath(project.id)}>Open inspector</Link></div>
@@ -125,7 +131,10 @@ export function ProjectExplorer({ id, study, visible, active }: { id: ProjectId;
       <Icon name="folder" size={18} /><span>Projects</span><Icon name="chevron" size={12} />
       <span className="path-current">{project.title}</span>
       {study && <><Icon name="chevron" size={12} /><span className="path-detail">Case study</span></>}
-      {!study && <Link className="path-case-link bevel" to={projectPath(project.id, true)}><Icon name="file" size={15} />Case study</Link>}
+      <div className="path-actions">
+        {project.publication && <a className="path-paper-link bevel" href={project.publication.pdf} target="_blank" rel="noreferrer" aria-label="Read ASEE paper (PDF)"><Icon name="file" size={15} />Paper PDF</a>}
+        {!study && <Link className="path-case-link bevel" to={projectPath(project.id, true)}><Icon name="file" size={15} />Case study</Link>}
+      </div>
     </div>
     <div className="explorer-content" ref={content} tabIndex={0} aria-label="Project content">
       <div className={`project-layout${study ? ' showing-study' : ''}`}>

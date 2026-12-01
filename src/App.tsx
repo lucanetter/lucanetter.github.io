@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useStat
 import { HashRouter, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Rnd } from 'react-rnd';
 import { Icon, type IconName } from './Icon';
-import { cadFiles, person, type ProjectId } from './content';
+import { cadFiles, experience, person, type ProjectId } from './content';
 import { CadStudio } from './CadStudio';
 import { DesktopHome } from './DesktopHome';
 import { ProjectExplorer } from './ProjectExplorer';
@@ -115,12 +115,18 @@ function About() {
     <h1>{person.name}</h1>
     <p className="document-lead">Mechanical engineering student at {person.university}, graduating in {person.graduation}.</p>
     <p>I’m interested in how software and design decisions translate into physical systems, from geometry checks in CAD to embedded hardware and building services.</p>
-    <h2>Areas of interest</h2>
-    <ul className="interest-list">{person.interests.map((interest) => <li key={interest}>{interest}</li>)}</ul>
     <div className="document-actions">
       <ResumeLink className="action primary"><Icon name="file" size={17} />View résumé PDF</ResumeLink>
       <ResumeLink download className="action bevel"><Icon name="download" size={17} />Download PDF</ResumeLink>
     </div>
+    <h2>Experience</h2>
+    <ul className="experience-list">{experience.map(({ employer, role, dates, summary, project }) => <li key={employer}>
+      <h3>{project ? <Link className="text-link" to={projectPath(project)}>{employer}</Link> : employer}</h3>
+      <p className="experience-role">{role} · {dates}</p>
+      <p>{summary}</p>
+    </li>)}</ul>
+    <h2>Areas of interest</h2>
+    <ul className="interest-list">{person.interests.map((interest) => <li key={interest}>{interest}</li>)}</ul>
   </div>;
 }
 

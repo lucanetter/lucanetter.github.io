@@ -91,10 +91,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .path-bar > svg:first-child { color: #74623e; }
 .path-current { color: #253737; font-weight: 730; overflow: hidden; text-overflow: ellipsis; }
 .path-detail { font-weight: 650; }
+.path-actions { display: flex; gap: 5px; margin-left: auto; }
+.path-paper-link, .path-case-link { display: inline-flex; align-items: center; flex: none; gap: 4px; padding: 4px 6px; min-height: 34px; font-weight: 700; }
 .path-case-link { display: none; }
+.path-paper-link + .path-case-link { display: inline-flex; }
 .mobile-project-picker, .mobile-project-intro { display: none; }
 @container (max-width: 1030px) {
-  .path-case-link { margin-left: auto; display: inline-flex; align-items: center; flex: none; gap: 4px; padding: 4px 6px; min-height: 34px; font-weight: 700; }
+  .path-case-link { display: inline-flex; }
 }
 .explorer-content { flex: 1; overflow: auto; container-type: inline-size; background: var(--paper); scrollbar-color: #a4ab9f #e9e6d8; }
 .explorer-content:focus-visible { outline-offset: -3px; }
@@ -316,6 +319,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .artifact-note { padding: 14px; background: #e8ebe0; border: 1px solid #a3ae9b; }
 .artifact-note > svg { color: #46675e; margin-bottom: 6px; }
 .artifact-note .action { margin-top: 12px; }
+.publication-note { margin-bottom: 10px; }
+.publication-note cite { font-style: normal; }
 .extra-image img { border: 1px solid #829685; }
 .cad-files summary { min-height: 38px; cursor: pointer; padding: 9px 0; font-size: .89rem; font-weight: 700; }
 .cad-files ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
@@ -328,6 +333,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .document h2 { margin-top: 18px; }
 .interest-list { padding-left: 21px; margin-top: 0; line-height: 1.66; }
 .document-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; }
+.experience-list { list-style: none; margin: 0; padding: 0; }
+.experience-list li { padding: 9px 0 11px; border-top: 1px solid #c8c9b8; }
+.experience-list h3 { margin: 0; font-size: 1rem; }
+.experience-list h3 .text-link { font-size: inherit; }
+.experience-list .experience-role { color: #40594f; font-weight: 650; font-size: .88rem; }
 .contact-list { display: grid; gap: 8px; margin-top: 17px; }
 .contact-list a { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: #eaeade; border: 1px solid #b0b8a6; padding: 8px 11px; min-height: 50px; }
 .contact-list a:hover { background: #f1dfad; }

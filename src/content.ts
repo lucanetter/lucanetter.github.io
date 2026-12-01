@@ -8,7 +8,7 @@ export const person = {
   location: 'Bethlehem, PA',
   email: 'lun228@lehigh.edu',
   links: {
-    linkedin: 'https://www.linkedin.com/in/luca-netter-227b11258/',
+    linkedin: 'https://www.linkedin.com/in/luca-netter/',
     github: 'https://github.com/lucanetter',
     resume: asset('resume.pdf'),
   },
@@ -19,6 +19,7 @@ export type ProjectId = 'cad-grader' | 'weightless' | 'hdr' | 'baja-sae' | 'swvc
 export type ProjectIcon = 'cube' | 'chip' | 'building' | 'wrench' | 'layers' | 'archive';
 type ProjectLink = { label: string; href: string; download?: boolean };
 type ProjectImage = { src: string; alt: string; caption: string };
+type Publication = { title: string; authors: string; venue: string; pdf: string };
 type CaseStudy = { problem: string; constraints: string; contribution: string; evidence: string; next: string };
 
 export interface Project {
@@ -34,27 +35,61 @@ export interface Project {
   objective: string;
   study: CaseStudy;
   image?: ProjectImage;
+  publication?: Publication;
   links?: ProjectLink[];
 }
+
+const hdr = {
+  employer: 'HDR',
+  role: 'Mechanical Engineering Intern',
+  dates: 'May–Aug 2026',
+  summary: 'Supported HVAC design for 12+ commercial and industrial projects, from load modeling to equipment selection and drawing production.',
+  project: 'hdr',
+} as const;
+
+const weightless = {
+  employer: 'WeightLess',
+  role: 'Co-Founder, Mechanical & Embedded Systems Lead',
+  dates: 'Jun 2026–present',
+  summary: 'Led enclosure, PCB, and firmware development for a radar sensor that reports live gym equipment availability.',
+  project: 'weightless',
+} as const;
+
+export const experience: readonly { employer: string; role: string; dates: string; summary: string; project?: ProjectId }[] = [
+  weightless,
+  hdr,
+  {
+    employer: 'Limerock Resources',
+    role: 'Intern',
+    dates: 'May–Jun 2025',
+    summary: 'Analyzed well performance and production decline in Excel and built a valuation model for an upstream natural gas producer.',
+  },
+];
 
 export const projects: readonly Project[] = [
   {
     id: 'cad-grader',
-    title: 'Grade Before You Submit',
-    treeName: 'Grade Before You Submit',
+    title: 'Published Research',
+    treeName: 'Published Research',
     category: 'CAD Research',
     icon: 'cube',
-    summary: 'A SolidWorks self-assessment tool that helps students find modeling mistakes before they submit a part for grading.',
-    role: 'CAD research and C++ development',
-    tools: ['SolidWorks API', 'C++', 'Geometry comparison'],
-    status: 'In development',
-    objective: 'Validate checks against reference parts and make geometry differences easy to locate.',
+    summary: 'A C++ tool that predicts a student’s GraderWorks score and shows where a SolidWorks part needs revision before submission.',
+    role: 'Lead author and primary developer',
+    tools: ['C++', 'SolidWorks API', 'STL comparison'],
+    status: 'ASEE conference paper · Tool in development',
+    objective: 'Retrospective grades were within 0.5 points of GraderWorks for 67 of 68 students.',
+    publication: {
+      title: 'Grade Before You Submit: A Self-Assessment Tool for CAD Modeling Assignments',
+      authors: 'Luca Netter and Jordan Inacio',
+      venue: 'ASEE Mid-Atlantic Section Fall Conference · 2026',
+      pdf: asset('files/luca-netter-asee-research-paper.pdf'),
+    },
     study: {
-      problem: 'Students can build a part that looks right on screen and still miss a dimension, model a feature out of order, or leave a sketch under-constrained. Feedback often arrives after the assignment has been graded.',
-      constraints: 'A useful check has to explain both the finished shape and how the student built it. The SolidWorks API exposes mass properties, ordered features, and sketch constraint status. Comparing the exported geometry against a reference can reveal extra or missing material that a global mass check would miss.',
-      contribution: 'I worked on the C++ SolidWorks checker and a separate geometry comparison prototype. The checker reads an open part and reports mass properties and features in order. It surfaces the raw sketch constraint status while its interpretation is being verified. The comparison prototype uses solid booleans on two STL meshes to isolate common, extra, and missing volume.',
-      evidence: 'The available prototypes show the two workflows separately: a command-line readout of SolidWorks part data and a viewer for the results of the STL volume comparison. The bracket in this portfolio illustrates how a deviation map can localize differences using a deterministic sample field.',
-      next: 'Verify sketch status values against known parts, test comparisons across representative assignments, and evaluate how students interpret the feedback. Classroom use and a paper are planned milestones.',
+      problem: 'Students in Lehigh’s introductory CAD course get detailed rubric feedback after the deadline. A part can look correct while missing a dimension, using the wrong feature order, or leaving a sketch under-defined.',
+      constraints: 'The tool had to run alongside SolidWorks and reproduce the scores from the course’s existing grader. The checks needed to give students enough information to revise their parts while keeping the reference model on the server.',
+      contribution: 'I designed and built the C++ tool and coauthored the paper with Jordan Inacio. The tool combines SolidWorks API checks of file properties, feature order, and sketch definition with a shape-similarity score. A separate 3D volume comparison shows where a part has extra or missing material.',
+      evidence: 'We evaluated 263 submissions across four assignments from 68 students in Spring 2026. The tool’s total grade agreed with GraderWorks within 0.5 points for 67 students. This retrospective comparison measured score agreement. The planned classroom study will measure the effect on student outcomes.',
+      next: 'The paper outlines a Spring 2027 beta and a Fall 2027 classroom study to evaluate whether pre-submission feedback improves grades and CSWA results.',
     },
   },
   {
@@ -63,17 +98,17 @@ export const projects: readonly Project[] = [
     treeName: 'WeightLess Sensor',
     category: 'Embedded Hardware',
     icon: 'chip',
-    summary: 'A radar sensing prototype combining a printed enclosure, a compact PCB assembly, and firmware that filters states before sending updates.',
-    role: 'Enclosure design, hardware integration, and firmware',
+    summary: weightless.summary,
+    role: weightless.role,
     tools: ['FDM printing', 'ESP32-C3-MINI', 'HLK-LD2412', 'C++'],
-    status: 'Prototype testing',
-    objective: 'Test state changes on the assembled prototype and limit updates to meaningful changes.',
+    status: weightless.dates,
+    objective: 'Classify gym equipment as in use, resting, or unoccupied and report meaningful changes in availability.',
     study: {
-      problem: 'The prototype needed to turn a radar stream into usable state updates and package the sensing electronics in a physical enclosure.',
-      constraints: 'The enclosure needed to accommodate the PCB and components. Firmware needed to handle a continuous UART data stream while keeping network traffic selective.',
-      contribution: 'I designed the FDM-printed enclosure, integrated the PCB and components, and wrote C++ firmware for the ESP32-C3-MINI and HLK-LD2412 radar. The firmware parses UART frames, filters the reported state, and sends selective network updates.',
-      evidence: 'The assembled hardware was used for prototype testing. The signal-flow diagram shows the path from the radar module to filtered updates. Quantitative test results are pending documentation.',
-      next: 'Document how the prototype behaves across repeated state changes and use the results to refine filtering and update thresholds.',
+      problem: 'Gym members need to know which equipment is available, and operators need a way to measure utilization. We set out to classify each machine as in use, resting, or unoccupied.',
+      constraints: 'The sensor had to fit on standard gym equipment. Radar readings fluctuate, so the firmware needed to filter brief transitions before sending an update.',
+      contribution: 'I co-founded the three-person team and led mechanical, electrical, and firmware development. I designed a 120 × 100 × 30 mm FDM-printed enclosure and a custom PCB with an ESP32-C3-MINI and HLK-LD2412 radar. My C++ firmware parses radar data over UART, filters state changes for 3–5 seconds, and sends selected updates over Wi-Fi and HTTP.',
+      evidence: 'The assembled prototype fit standard gym equipment and passed initial durability testing. Filtering state changes let the sensor send fewer database updates.',
+      next: 'Measure classification accuracy and update latency across different equipment types and levels of gym activity.',
     },
   },
   {
@@ -82,17 +117,17 @@ export const projects: readonly Project[] = [
     treeName: 'HDR Building Systems',
     category: 'Mechanical Internship',
     icon: 'building',
-    summary: 'Mechanical engineering internship work connecting HVAC design inputs, distribution layouts, equipment selection, and field conditions.',
-    role: 'Mechanical engineering intern',
-    tools: ['HVAC load modeling', 'Ductwork and piping', 'Engineering drawings'],
-    status: 'Internship experience',
-    objective: 'Connect load calculations and field measurements to coordinated mechanical design work.',
+    summary: hdr.summary,
+    role: hdr.role,
+    tools: ['IESVE', 'AutoCAD', 'Revit'],
+    status: hdr.dates,
+    objective: 'Translate load calculations into equipment sizing, distribution layouts, and drawings for submittal.',
     study: {
-      problem: 'Building mechanical systems have to serve calculated space loads while fitting the building and coordinating with the drawings.',
-      constraints: 'Duct and pipe routes, equipment selections, and drawing details depend on available space and actual site conditions.',
-      contribution: 'During my HDR internship, I supported HVAC load modeling, ductwork and piping design, equipment selection, preparation of drawings, and field measurements.',
-      evidence: 'My internship work included design calculations, drawings, and on-site measurements. The workflow diagram summarizes these activities.',
-      next: 'Develop a deeper understanding of how field observations inform load assumptions, equipment selection, and coordinated mechanical drawings.',
+      problem: 'Commercial and industrial facilities needed HVAC designs sized for their expected heating and cooling loads. The designs also had to fit the available space.',
+      constraints: 'The buildings ranged from 2,000 to 18,000 square feet. Load calculations depended on the envelope, glazing, occupancy, internal loads, ventilation, and local weather.',
+      contribution: 'I built IESVE models from architectural drawings and Revit imports for buildings with 5–20 zones. I calculated heating and cooling loads and airflow, sized and routed ductwork and piping, and helped select chillers, heat exchangers, and rooftop units.',
+      evidence: 'I produced 25–30 AutoCAD and Revit details, schedules, diagrams, and control sequences for client submittals. I also performed quality checks and took field measurements at three sites.',
+      next: 'Use field conditions and operating data to check load assumptions and refine equipment selections.',
     },
   },
   {
@@ -151,7 +186,7 @@ export const projects: readonly Project[] = [
       problem: 'These projects explore three engineering workflows: modeling physical parts, making vehicle data readable, and implementing 3D transformations.',
       constraints: 'The dashboard expects structured data and filters valid vehicle and profile combinations. The graphics engine uses Java’s built-in libraries.',
       contribution: 'I modeled SolidWorks practice and reverse-engineering components, developed a Python vehicle dashboard with five plot types, and built a Java graphics engine using vector and matrix transformations.',
-      evidence: 'The archive includes original STL exports, a dashboard screenshot, and the ENGR 10 project report. The résumé documents the Java graphics engine.',
+      evidence: 'The archive includes original STL exports, a dashboard screenshot, and the ENGR 10 project report.',
       next: 'Add annotated CAD drawings and graphics examples showing the underlying modeling and rendering decisions.',
     },
     links: [
