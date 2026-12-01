@@ -1,31 +1,16 @@
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Luca Netter - Mechanical Engineering portfolio featuring projects and interactive 3D CAD models."
-    />
-    <meta name="author" content="Luca Netter" />
-    <title>Luca Netter | Engineering Portfolio</title>
-
-    <!-- GitHub Pages SPA redirect handler -->
-    <script>
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) {
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      }(window.location))
-    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#246d70">
+    <meta name="description" content="Explore Luca Netter’s mechanical engineering portfolio at Lehigh University. Projects include CAD research, embedded hardware, and building systems.">
+    <link rel="icon" href="/lab.svg" type="image/svg+xml">
+    <title>Luca Netter | LAB OS</title>
   </head>
-  <body class="h-full">
-    <div id="root" class="h-full"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body>
+    <div id="root"></div>
+    <noscript><p>Luca Netter · Mechanical Engineering · Lehigh University</p><p><a href="./resume.pdf">Résumé PDF</a> · <a href="mailto:lun228@lehigh.edu">Contact</a></p></noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
